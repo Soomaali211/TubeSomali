@@ -2,6 +2,8 @@ package com.soomaali.tubesomali
 
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,6 +62,9 @@ private fun TubeSomaliApp() {
     var cues by remember { mutableStateOf(emptyList<SubtitleCue>()) }
     var subtitleError by remember { mutableStateOf<String?>(null) }
     var currentPosition by remember { mutableStateOf(0L) }
+    var youtubeUrl by remember { mutableStateOf("") }
+    var youtubeId by remember { mutableStateOf<String?>(null) }
+    var youtubeError by remember { mutableStateOf<String?>(null) }
 
     val player = remember {
         ExoPlayer.Builder(context).build()
@@ -123,26 +129,70 @@ private fun TubeSomaliApp() {
             ) {
                 Text("TubeSomali", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "Daawo fiidyowgaaga, kuna dar subtitles SRT ama VTT.",
+                    "Ku dheji link-ga YouTube ama dooro fiidyow maxalli ah.",
                     style = MaterialTheme.typography.bodyMedium
                 )
+                OutlinedTextField(
+                    value = youtubeUrl,
+                    onValueChange = { youtubeUrl = it; youtubeError = null },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("YouTube URL") },
+                    placeholder = { Text("https://www.youtube.com/watch?v=...") }
+                )
+                Button(onClick = {
+                    val parsed = YouTubeUrlParser.videoId(youtubeUrl)
+                    if (parsed == null) {
+                        youtubeError = "Link YouTube sax ah geli (watch, youtu.be, shorts ama embed)."
+                    } else {
+                        youtubeId = parsed
+                        youtubeError = null
+                        videoUri = null
+                        cues = emptyList()
+                        player.pause()
+                    }
+                }, enabled = youtubeUrl.isNotBlank()) { Text("Fur YouTube") }
+                youtubeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
                 Box(
                     modifier = Modifier.fillMaxWidth().height(230.dp)
                         .background(Color.Black),
                     contentAlignment = Alignment.BottomCenter
                 ) {
-                    AndroidView(
-                        modifier = Modifier.fillMaxSize(),
-                        factory = { viewContext ->
-                            PlayerView(viewContext).apply {
-                                this.player = player
-                                useController = true
+                    if (youtubeId != null) {
+                        AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { viewContext ->
+                                WebView(viewContext).apply {
+                                    settings.javaScriptEnabled = true
+                                    settings.domStorageEnabled = true
+                                    webViewClient = WebViewClient()
+                                    val html = YouTubeEmbed.html(youtubeId!!)
+                                    tag = html
+                                    loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
+                                }
+                            },
+                            update = { view ->
+                                val html = YouTubeEmbed.html(youtubeId!!)
+                                if (view.tag != html) {
+                                    view.tag = html
+                                    view.loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
+                                }
                             }
-                        },
-                        update = { it.player = player }
-                    )
-                    if (activeCue != null) {
+                        )
+                    } else {
+                        AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { viewContext ->
+                                PlayerView(viewContext).apply {
+                                    this.player = player
+                                    useController = true
+                                }
+                            },
+                            update = { it.player = player }
+                        )
+                    }
+                    if (youtubeId == null && activeCue != null) {
                         Text(
                             text = activeCue.text,
                             color = Color.White,
@@ -184,7 +234,7 @@ private fun TubeSomaliApp() {
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "YouTube: isticmaal player-ka rasmiga ah oo keliya; lama soo dejinayo fiidyow ama cod.",
+                    "YouTube waxaa lagu furaa player-ka rasmiga ah. Soo-helidda captions-ka, turjumaadda iyo codka Soomaaliga weli lama hirgelin.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
