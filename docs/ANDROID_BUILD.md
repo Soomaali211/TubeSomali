@@ -18,3 +18,5 @@ Debug output: `app/build/outputs/apk/debug/app-debug.apk`.
 This is a development build, not a signed production release. Device playback, subtitle timing, model inference, audio mixing and YouTube policy behavior still require their own tests. No production-ready or offline-translation claim is made.
 
 CI installs the SDK platform and build tools directly with `sdkmanager`; it does not use the legacy `tools` package.
+
+Parser tests run in the Android CI workflow.
