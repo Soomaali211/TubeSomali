@@ -15,7 +15,7 @@ object SubtitleParser {
         val normalized = input.removePrefix("\uFEFF")
             .replace("\r\n", "\n")
             .replace('\r', '\n')
-        val blocks = normalized.split(Regex("\n\s*\n"))
+        val blocks = normalized.split(Regex("""\n\s*\n"""))
         val cues = blocks.mapNotNull { block ->
             val lines = block.lines().map { it.trimEnd() }
             val timeIndex = lines.indexOfFirst { it.contains("-->") }
