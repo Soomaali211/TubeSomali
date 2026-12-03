@@ -117,3 +117,23 @@ Verdict **IMPLEMENTED — VERIFICATION INCOMPLETE**. Details: `PHASE1_REPORT.md`
 | Blocked | G8 device access; G23 transport/pairing |
 | Owner decision required | Q11, Q12, Q14, Q16. (G8 kept BLOCKED, pip lock hashed: owner 2026-11-24.) (Repo public: accepted by owner 2026-11-24) |
 Acceptance tests: 160 NOT RUN. Gates: 0 PASSED. Phase 1b not started.
+
+
+## 11. Android-native implementation update (2026-12-04)
+
+This section supersedes the older statement in §1/§7 that no application code exists; the historical Phase 0/Phase 1 report above remains a record of its 2026-11-22/23 snapshot.
+
+| Item | Current evidence-based state |
+|---|---|
+| Native Android project | Created on `android-native` (Kotlin, Compose, Media3) |
+| Local video playback | Implemented in source; physical-device test NOT RUN |
+| SRT/VTT parsing | Implemented; 3 JVM unit tests PASS in GitHub Actions |
+| Timed subtitle display | Implemented using player position; physical-device sync test NOT RUN |
+| Rights confirmation | Basic confirmation dialog implemented; legal wording review OPEN |
+| Android CI | PASS, run [47227844340](https://github.com/Soomaali211/TubeSomali/actions/runs/47227844340) |
+| Debug APK | Built and uploaded as artifact `tubesomali-debug-apk` (12,136,041 bytes; SHA-256 `00ea30174ac76790717f29521875ec7513e6c0eeaba8fdcc28f40bcd070eb053`) |
+| Device installation/playback | NOT RUN |
+| Somali translation / Somali TTS / dual audio | NOT IMPLEMENTED; G24 remains a hard owner-approval gate for Phases 4/5 |
+| Production signing / release | NOT DONE |
+
+**Important:** CI success proves the source compiles, the parser unit tests pass, and a debug APK can be assembled. It does not prove the app has been installed or works on the owner's phone, and it does not make the product feature-complete.
