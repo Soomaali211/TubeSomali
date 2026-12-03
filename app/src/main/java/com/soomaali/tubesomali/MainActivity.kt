@@ -1,0 +1,213 @@
+package com.soomaali.tubesomali
+
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { TubeSomaliApp() }
+    }
+}
+
+@Composable
+private fun TubeSomaliApp() {
+    val context = LocalContext.current
+    var rightsConfirmed by remember { mutableStateOf(false) }
+    var showRights by remember { mutableStateOf(false) }
+    var videoUri by remember { mutableStateOf<Uri?>(null) }
+    var cues by remember { mutableStateOf(emptyList<SubtitleCue>()) }
+    var subtitleError by remember { mutableStateOf<String?>(null) }
+    var currentPosition by remember { mutableStateOf(0L) }
+
+    val player = remember {
+        ExoPlayer.Builder(context).build()
+    }
+
+    DisposableEffect(player) {
+        onDispose { player.release() }
+    }
+
+    val videoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            videoUri = uri
+            player.setMediaItem(MediaItem.fromUri(uri))
+            player.prepare()
+            player.playWhenReady = false
+        }
+    }
+
+    val subtitlePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                    it.readText()
+                } ?: error("Faylka lama akhrin karin.")
+            }.onSuccess { content ->
+                val parsed = SubtitleParser.parse(content)
+                cues = parsed
+                subtitleError = if (parsed.isEmpty()) {
+                    "SRT/VTT sax ah lagama helin faylka."
+                } else null
+            }.onFailure {
+                subtitleError = it.message ?: "Faylka subtitles-ka lama akhrin karin."
+            }
+        }
+    }
+
+    LaunchedEffect(player) {
+        while (true) {
+            currentPosition = player.currentPosition.coerceAtLeast(0L)
+            delay(200)
+        }
+    }
+
+    val activeCue = cues.firstOrNull {
+        currentPosition >= it.startMs && currentPosition < it.endMs
+    }
+
+    MaterialTheme {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("TubeSomali", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Daawo fiidyowgaaga, kuna dar subtitles SRT ama VTT.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(230.dp)
+                        .background(Color.Black),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { viewContext ->
+                            PlayerView(viewContext).apply {
+                                this.player = player
+                                useController = true
+                            }
+                        },
+                        update = { it.player = player }
+                    )
+                    if (activeCue != null) {
+                        Text(
+                            text = activeCue.text,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.fillMaxWidth()
+                                .background(Color(0xCC000000))
+                                .padding(10.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    videoUri?.lastPathSegment ?: "Weli fiidyow lama dooran.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        if (rightsConfirmed) {
+                            videoPicker.launch(arrayOf("video/*"))
+                        } else showRights = true
+                    }) { Text("Dooro fiidyow") }
+                    OutlinedButton(
+                        enabled = videoUri != null,
+                        onClick = { subtitlePicker.launch(arrayOf("text/*", "application/*")) }
+                    ) { Text("Ku dar SRT/VTT") }
+                }
+
+                if (cues.isNotEmpty()) {
+                    Text("Subtitles: ${cues.size} sadar")
+                }
+                subtitleError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                }
+
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Nooca hadda: player maxalli ah + subtitles. Turjumaadda Soomaaliga iyo codku weli ma shaqeeyaan.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "YouTube: isticmaal player-ka rasmiga ah oo keliya; lama soo dejinayo fiidyow ama cod.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+
+    if (showRights) {
+        AlertDialog(
+            onDismissRequest = { showRights = false },
+            title = { Text("Xaqa isticmaalka fiidyowga") },
+            text = {
+                Text("Waxaan xaqiijinayaa in fiidyowgani yahay mid aan leeyahay ama aan fasax u haysto inaan farsameeyo.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    rightsConfirmed = true
+                    showRights = false
+                    videoPicker.launch(arrayOf("video/*"))
+                }) { Text("Waan xaq u leeyahay") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRights = false }) { Text("Ka noqo") }
+            }
+        )
+    }
+}
