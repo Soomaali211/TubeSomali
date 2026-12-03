@@ -2,7 +2,7 @@
 
 **Product target: Android APK.** The owner has confirmed that video playback, English-to-Somali subtitle translation, and optional Somali voice generation must run on the Android phone itself, without requiring a PC or a paid cloud API for normal use.
 
-**Current status: NOT an Android app yet.** This branch records the Android delivery direction. The existing Phase 1 repository is a React + TypeScript + Vite frontend shell and a FastAPI scaffold; it is not a native Android project and does not yet implement video playback, subtitle translation, Somali TTS, audio mixing, or an installable APK.
+**Current status: Android development build produced; feature implementation is incomplete.** This branch now contains a native Kotlin + Jetpack Compose Android project. The current build plays a user-selected local video with Media3 and parses/displays supplied SRT/VTT captions. GitHub Actions unit tests and debug APK assembly have passed once (run 47227844340). This is not yet a complete TubeSomali product or a production-signed release.
 
 ## Product behavior
 
@@ -22,9 +22,23 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 ## Repository status
 
 - `phase1-scaffold`: prior web/backend scaffold; its report records CI runs and explicitly says Android/device verification is incomplete.
-- `android-native`: Android delivery direction and implementation work branch.
+- `android-native`: native Android app module, local Media3 player, SRT/VTT parser, parser unit tests, and Android CI.
 - `docs/`: product, architecture, security, gate, acceptance-test, and roadmap documents. Some still describe the earlier PWA-first architecture and must be reconciled with this Android decision before implementation is treated as approved.
-- No Android APK or completed on-device translation/TTS implementation is claimed by this README.
+- A debug APK artifact exists from GitHub Actions run 47227844340; it is unsigned development output. No translation engine, Somali TTS, dual-audio mixing, embedded subtitle extraction, or device acceptance testing is claimed.
+
+## Current implementation matrix
+
+| Feature | State |
+|---|---|
+| Native Android/Compose project | Implemented; CI build passed |
+| Local video selection and playback | Implemented; physical-device test pending |
+| SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
+| Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
+| YouTube official player mode | Not implemented |
+| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
+| Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
+| Embedded subtitle tracks | Not implemented; supported formats need investigation |
+| Production signing / release | Not done |
 
 ## Completion evidence required
 
