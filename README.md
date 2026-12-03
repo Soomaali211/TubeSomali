@@ -22,7 +22,7 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 ## Repository status
 
 - `phase1-scaffold`: prior web/backend scaffold; its report records CI runs and explicitly says Android/device verification is incomplete.
-- `android-native`: native Android app module, local Media3 player, SRT/VTT parser, parser unit tests, and Android CI.
+- `android-native`: native Android app module, local Media3 player, YouTube URL parsing and official embedded-player view, SRT/VTT parser, JVM unit tests, and Android CI.
 - `docs/`: product, architecture, security, gate, acceptance-test, and roadmap documents. Some still describe the earlier PWA-first architecture and must be reconciled with this Android decision before implementation is treated as approved.
 - A debug APK artifact exists from GitHub Actions run 47227844340; it is unsigned development output. No translation engine, Somali TTS, dual-audio mixing, embedded subtitle extraction, or device acceptance testing is claimed.
 
@@ -34,8 +34,8 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 | Local video selection and playback | Implemented; physical-device test pending |
 | SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
 | Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
-| YouTube official player mode | Not implemented |
-| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
+| YouTube URL input + official embedded player view | Implemented in code; latest CI and real-device playback verification pending |
+| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT |\n| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
 | Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
 | Embedded subtitle tracks | Not implemented; supported formats need investigation |
 | Production signing / release | Not done |
