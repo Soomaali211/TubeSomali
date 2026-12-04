@@ -44,7 +44,9 @@ def translate_segments_to_somali(
     than silently desynchronizing Somali speech from the video.
     """
     if source_language == "so":
-        return [replace(segment, translated_text=segment.source_text) for segment in source_segments]
+        return [
+            replace(segment, translated_text=segment.source_text) for segment in source_segments
+        ]
 
     translated_text = client.download_track(track_id, access_token, language="so")
     translated_segments = parse_subtitle_text(translated_text)
