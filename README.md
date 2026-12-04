@@ -2,7 +2,7 @@
 
 **Product target: Android APK.** The owner has confirmed that video playback, English-to-Somali subtitle translation, and optional Somali voice generation must run on the Android phone itself, without requiring a PC or a paid cloud API for normal use.
 
-**Current status: Android development build produced; feature implementation is incomplete.** This branch now contains a native Kotlin + Jetpack Compose Android project. The current build plays a user-selected local video with Media3 and parses/displays supplied SRT/VTT captions. GitHub Actions unit tests and debug APK assembly have passed once (run 47227844340). This is not yet a complete TubeSomali product or a production-signed release.
+**Current status: Android development build produced; feature implementation is incomplete.** This branch now contains a native Kotlin + Jetpack Compose Android project. The current build plays a user-selected local video with Media3 and parses/displays supplied SRT/VTT captions. The latest Android CI run (47231557955) passed unit tests, debug APK assembly, and artifact upload. This verifies compilation and JVM tests, not real-device playback. This is not yet a complete TubeSomali product or a production-signed release.
 
 ## Product behavior
 
@@ -34,7 +34,7 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 | Local video selection and playback | Implemented; physical-device test pending |
 | SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
 | Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
-| YouTube URL input + official embedded player view | Implemented in code; latest CI and real-device playback verification pending |
+| YouTube URL input + official embedded player view | Implemented in code; CI passed (run 47231557955); real-device playback verification pending |
 | Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT |\n| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
 | Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
 | Embedded subtitle tracks | Not implemented; supported formats need investigation |
