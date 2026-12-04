@@ -1,5 +1,14 @@
-/** Somali UI strings for the single TubeSomali YouTube flow. */
+/** Somali UI strings. Only the YouTube-to-Somali flow is exposed in the app. */
 export const so = {
+  appName: 'TubeSomali',
+  homeTitle: 'Muuqaalka YouTube',
+  modeYoutube: 'YouTube',
+  modeYoutubeHint: 'Geli link-ga muuqaalka YouTube',
+  modeAuthorized: 'Warbaahin la oggol yahay',
+  modeAuthorizedHint: 'Qayb aan laga furin shaashadda app-ka',
+  back: 'Dib u noqo',
+  youtubeNoAudio: 'Codka Soomaaliga weli lama xirin.',
+  notImplemented: 'Qaybtan weli lama hirgelin.',
   youtubeTitle: 'Muuqaalka YouTube',
   youtubeIntro: 'Geli link-ga muuqaalka YouTube si aad u bilowdo.',
   youtubeLinkLabel: 'Link-ga YouTube',
