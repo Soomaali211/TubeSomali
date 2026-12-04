@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 _API = "https://www.googleapis.com/youtube/v3"
@@ -129,7 +129,7 @@ class YouTubeCaptionsClient:
             params["tlang"] = language
         query = urlencode(params)
         payload = self._request(
-            f"{_API}/captions/{track_id}?{query}",
+            f"{_API}/captions/{quote(track_id, safe="")}?{query}",
             access_token,
             accept="text/vtt, application/octet-stream",
         )
