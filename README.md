@@ -6,7 +6,7 @@
 
 ## Product behavior
 
-- Main workflow: open a supported video -> load existing captions or import SRT/VTT -> translate captions to Somali on-device -> watch with synchronized Somali subtitles.
+- Main workflow: open a supported video -> obtain captions through permitted access or import SRT/VTT -> detect the subtitle language -> if English, translate directly English -> Somali with the selected OPUS-MT model; if another language, translate source -> English first, then English -> Somali -> watch with synchronized Somali subtitles. Somali captions are kept as-is.
 - Optional: generate a Somali voice track on-device when a suitable model is verified.
 - Original audio and Somali voice have independent volume controls for media the app is authorized to process.
 - YouTube uses only the official embedded/player experience and its permitted caption/player capabilities. Do not download YouTube videos, extract their audio, scrape captions unofficially, or bypass player restrictions.
@@ -35,8 +35,8 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 | SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
 | Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
 | YouTube URL input + official embedded player view | Implemented in code; CI passed (run 47231557955); real-device playback verification pending |
-| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT. The current YouTube embed does not expose playback time to the app, so imported SRT/VTT cannot yet be synchronized over it. |
-| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
+| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT. The current YouTube embed does not expose caption text or playback time to the app. The official YouTube captions API requires authorized access and does not grant arbitrary public-video caption downloads to any app. |
+| Subtitle language routing | Kotlin route logic and JVM tests added: Somali pass-through, English -> Somali direct, other languages -> English -> Somali, uncertain detection -> ask user. A real language-ID model is not integrated yet. |\n| English -> Somali model | Selected: maanka2/opus-mt-en-so-finetuned (Apache-2.0, 60.6M parameters); Android runtime/model download/inference not integrated or tested yet. |\n| Other language -> English model | Not selected or integrated. MADLAD-400-3B-MT is a broad-language candidate (Apache-2.0, 3B parameters), but its size makes on-device Android feasibility a major concern. |
 | Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
 | Embedded subtitle tracks | Not implemented; supported formats need investigation |
 | Production signing / release | Not done |
