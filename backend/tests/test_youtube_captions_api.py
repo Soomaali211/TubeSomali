@@ -98,6 +98,6 @@ def test_http_errors_map_to_safe_categories(monkeypatch, status, expected) -> No
 def test_invalid_video_id_and_missing_oauth_are_rejected_before_network() -> None:
     client = YouTubeCaptionsClient()
     with pytest.raises(CaptionApiError, match="INVALID_VIDEO_ID"):
-        client.list_tracks("not-a-video", "token")
+        client.list_tracks("not-valid", "token")
     with pytest.raises(CaptionApiError, match="OAUTH_REQUIRED"):
         client.list_tracks("abcdefghijk", "")
