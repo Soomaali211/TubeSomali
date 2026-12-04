@@ -1,12 +1,12 @@
-/** Somali UI strings. DRAFT working labels — need native-speaker review (UX_REQUIREMENTS §1, Q3). */
+/** Somali UI strings for the single TubeSomali YouTube flow. */
 export const so = {
-  appName: 'TubeSomali',
-  homeTitle: 'Dooro nooca muuqaalka',
-  modeYoutube: 'YouTube',
-  modeYoutubeHint: 'Ciyaaryahanka rasmiga ah ee YouTube oo keliya',
-  modeAuthorized: 'Warbaahin la oggol yahay',
-  modeAuthorizedHint: 'Faylal aad leedahay ama aad ogolaansho u haysato',
-  back: 'Dib u noqo',
-  youtubeNoAudio: 'Codka Soomaaliga looma isticmaali karo muuqaalada YouTube',
-  notImplemented: 'Qaybtan weli lama dhisin (Wareegga 1: qaab-dhismeed kaliya).',
+  youtubeTitle: 'Muuqaalka YouTube',
+  youtubeIntro: 'Geli link-ga muuqaalka YouTube si aad u bilowdo.',
+  youtubeLinkLabel: 'Link-ga YouTube',
+  invalidYouTubeLink: 'Fadlan geli link YouTube oo sax ah.',
+  playVideo: 'Fur muuqaalka',
+  youtubePlayerLabel: 'Ciyaaryahanka YouTube',
+  youtubePlayerTitle: 'Muuqaalka YouTube',
+  youtubePlayerNote: 'Muuqaalka waxaa lagu ciyaarayaa ciyaaryahanka rasmiga ah ee YouTube.',
+  captionPipelinePending: 'Sugaya isku-xirka nidaamka captions-ka, turjumaadda iyo codka Soomaaliga.',
 } as const;
