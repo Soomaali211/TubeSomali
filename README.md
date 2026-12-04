@@ -1,68 +1,42 @@
 # TubeSomali
 
-**Product target: Android APK.** The owner has confirmed that video playback, English-to-Somali subtitle translation, and optional Somali voice generation must run on the Android phone itself, without requiring a PC or a paid cloud API for normal use.
+**Ujeeddada app-ka:** hal shaqo oo keliya — YouTube video in captions-kiisa loo turjumo Af-Soomaali, kadibna Somali TTS loogu waafajiyo waqtiga video-ga.
 
-**Current status: Android development build produced; feature implementation is incomplete.** This branch now contains a native Kotlin + Jetpack Compose Android project. The current build plays a user-selected local video with Media3 and parses/displays supplied SRT/VTT captions. The latest Android CI run (47231557955) passed unit tests, debug APK assembly, and artifact upload. This verifies compilation and JVM tests, not real-device playback. This is not yet a complete TubeSomali product or a production-signed release.
+## Socodka keliya ee app-ka
 
-## Product behavior
+1. Isticmaaluhu wuxuu paste-gareeyaa YouTube link.
+2. Video-gu wuxuu ku ciyaaraa YouTube Embedded Player.
+3. Backend-ku wuxuu isku dayaa inuu helo captions-ka YouTube ee si sharci ah loo heli karo, oo wata start/duration. Haddii aan captions la heli karin, app-ku wuxuu muujinayaa: **"Video-gan ma laha YouTube captions."** ASR/audio transcription kuma jiro qorshaha.
+4. Nidaamku wuxuu aqoonsadaa luqadda captions-ka.
+5. Captions-ka waxaa loo turjumaa Af-Soomaali iyadoo timestamps-ka sadar kasta la ilaalinayo.
+6. Somali TTS wuxuu qoraalka u beddelaa cod, codkana waxaa lagu waafajiyaa YouTube Player `currentTime`.
 
-- Main workflow: open a supported video -> obtain captions through permitted access or import SRT/VTT -> detect the subtitle language -> if English, translate directly English -> Somali with the selected OPUS-MT model; if another language, translate source -> English first, then English -> Somali -> watch with synchronized Somali subtitles. Somali captions are kept as-is.
-- Optional: generate a Somali voice track on-device when a suitable model is verified.
-- Original audio and Somali voice have independent volume controls for media the app is authorized to process.
-- YouTube uses only the official embedded/player experience and its permitted caption/player capabilities. Do not download YouTube videos, extract their audio, scrape captions unofficially, or bypass player restrictions.
-- No ASR/transcription in this scope. If captions are unavailable, ask the user to provide SRT/VTT or use a permitted caption track.
-- Download large language/voice models once, show storage and progress, then support offline inference. Never claim a model works offline on Android until it has been built and tested on real devices.
+## Xadka sharci iyo farsamo ee YouTube captions
 
-## Android implementation direction
+YouTube embedded playback uma sinna oggolaansho lagu soo dejisan karo qoraalka captions-ka video kasta oo public ah. YouTube Captions API wuxuu leeyahay xaddidaadyo oggolaansho/ownership; ma aha API guud oo captions-ka video kasta lagu soo akhrisan karo. Sidaas darteed caption provider-ku waa inuu isticmaalaa marin rasmi ah oo la oggol yahay. Lama samaynayo scraping aan rasmi ahayn, audio/video extraction, ama ka-wareegid xannibaadaha YouTube. Haddii aan caption track sharciyeysan la heli karin, app-ku wuxuu soo bandhigayaa fariinta captions-ka maqan.
 
-The Android deliverable should be a native Android application. Evaluate Kotlin + Jetpack Compose for the UI and AndroidX Media3/ExoPlayer for authorized local media playback and audio timing. Select the on-device translation and Somali TTS runtimes only after a documented Android feasibility spike covering model license, APK/asset size, RAM, CPU latency, thermal behavior, output quality, and offline operation.
+## Waxa laga saaray
 
-The existing `frontend/` React shell and `backend/` FastAPI scaffold are retained as prior work until the native Android path is validated. Do not silently describe them as the finished Android app or delete them during migration.
+- Local video picker iyo local Media3 playback.
+- SRT/VTT file import iyo subtitle file parser.
+- Local media rights-confirmation dialog.
+- Volume sliders iyo subtitle export controls.
+- Shaqooyin kale oo aan ka mid ahayn lixda tallaabo ee kore.
 
-## Repository status
+## Xaaladda code-ka
 
-- `phase1-scaffold`: prior web/backend scaffold; its report records CI runs and explicitly says Android/device verification is incomplete.
-- `android-native`: native Android app module, local Media3 player, YouTube URL parsing and official embedded-player view, SRT/VTT parser, JVM unit tests, and Android CI.
-- `docs/`: product, architecture, security, gate, acceptance-test, and roadmap documents. Some still describe the earlier PWA-first architecture and must be reconciled with this Android decision before implementation is treated as approved.
-- A debug APK artifact exists from GitHub Actions run 47227844340; it is unsigned development output. No translation engine, Somali TTS, dual-audio mixing, embedded subtitle extraction, or device acceptance testing is claimed.
-
-## Current implementation matrix
-
-| Feature | State |
+| Qayb | Xaalad |
 |---|---|
-| Native Android/Compose project | Implemented; CI build passed |
-| Local video selection and playback | Implemented; physical-device test pending |
-| SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
-| Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
-| YouTube URL input + official embedded player view | Implemented in code; CI passed (run 47231557955); real-device playback verification pending |
-| YouTube player clock + timed overlay | Implemented in code using the official IFrame Player API clock polled from the local WebView page; real-device verification pending. Imported SRT/VTT can now be overlaid against the YouTube playback timeline. |
-| Caption discovery from arbitrary public YouTube videos | Not implemented. Public playback permission does not grant arbitrary caption-text access. Use permitted/authorized caption access where available, or import user-provided SRT/VTT. No unofficial scraping, audio extraction, or video downloading. |
-| Subtitle language routing | Kotlin route logic and JVM tests added: Somali pass-through, English -> Somali direct, other languages -> English -> Somali, uncertain detection -> ask user. A real language-ID model is not integrated yet. |
-| English -> Somali model | Selected: maanka2/opus-mt-en-so-finetuned (Apache-2.0, 60.6M parameters); Android runtime/model download/inference not integrated or tested yet. |
-| Other language -> English model | Not selected or integrated. MADLAD-400-3B-MT is a broad-language candidate (Apache-2.0, 3B parameters), but its size makes on-device Android feasibility a major concern. |
-| YouTube original-audio volume control | UI and IFrame API setVolume call implemented; real-device verification pending |
-| Somali translation / Somali TTS / independent dubbed-audio volume | Not implemented; requires translation/TTS engine integration and licence/quality gates |
-| Embedded subtitle tracks | Not implemented; supported formats need investigation |
-| Production signing / release | Not done |
+| YouTube link paste iyo URL validation | Ku jira code-ka |
+| YouTube embedded player | Ku jira code-ka; qalab Android dhab ah weli laguma xaqiijin |
+| Player `currentTime` polling | Ku jira code-ka; synchronization-ka TTS weli lama xirin |
+| Automatic YouTube captions backend | Lama hirgelin |
+| Language detection model | Lama hirgelin |
+| Translation pipeline | Lama hirgelin |
+| Somali TTS iyo audio synchronization | Lama hirgelin |
 
-## Completion evidence required
+Backend-ka hadda jira waa scaffold ammaan ah oo leh health/pairing placeholders; caption provider, translation pipeline iyo TTS adapter weli ma shaqeeyaan. Public YouTube videos oo dhan ma dammaanad qaadi karno in captions laga heli karo. Waxaa loo baahan yahay marin caption oo rasmi ah/oggolaansho leh ka hor inta aan la dhisin tallaabada 3.
 
-A feature is complete only when its implementation, automated tests, and relevant real-device tests are recorded. The release must include a reproducible Android build, APK checksum, app version, supported Android/API range, model/license inventory, and installation/playback test results.
+## Build iyo xaqiijin
 
-## Existing scaffold checks
-
-Backend: `cd backend && pip install -r requirements-dev.txt && ruff check . && mypy && pytest`
-
-Frontend: `cd frontend && npm install && npm run lint && npm run typecheck && npm test && npm run test:core && npm run build && npm run check:bundle`
-
-These checks validate the existing scaffold only; they do not build or test an Android APK.
-
-
-## Latest implementation update (2026-12-04)
-
-- YouTube embeds now use the official YouTube IFrame Player API rather than a plain iframe.
-- The app polls the player clock through `evaluateJavascript`; it does not expose an `addJavascriptInterface` bridge to the cross-origin iframe.
-- Imported SRT/VTT captions can be loaded while a YouTube video is selected and displayed according to the YouTube playback time.
-- A subtitle visibility toggle and original YouTube audio volume control are present.
-- These changes are code-level implementation only. They still require CI success and physical Android device testing.
-- Automatic captions for arbitrary public YouTube videos, translation inference, and Somali TTS are not yet implemented.
+Android build waxaa lagu tijaabiyaa GitHub Actions workflow `.github/workflows/android.yml`. Isbeddelladan ugu dambeeyay lama xaqiijin ilaa workflow cusub uu si guul leh u dhammaysto, kadibna APK-ga lagu tijaabiyo Android device dhab ah.
