@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { so } from '../../locales/so.ts';
 
 export function extractYouTubeVideoId(raw: string): string | null {
