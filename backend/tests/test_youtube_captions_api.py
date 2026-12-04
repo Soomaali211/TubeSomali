@@ -67,7 +67,7 @@ def test_download_returns_vtt_text_in_memory_and_can_request_somali(monkeypatch)
 
     def fake_urlopen(request, timeout):
         captured["url"] = request.full_url
-        return _response(b"\xef\xbb\xbfWEBVTT\\n\\n00:00.000 --> 00:01.000\\nHello")
+        return _response(b"\xef\xbb\xbfWEBVTT\n\n00:00.000 --> 00:01.000\nHello")
 
     monkeypatch.setattr("app.subtitles.youtube_api.urlopen", fake_urlopen)
     text = YouTubeCaptionsClient().download_track(
