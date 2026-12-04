@@ -42,9 +42,7 @@ def test_list_tracks_returns_language_metadata_and_uses_bearer_token(monkeypatch
         )
 
     monkeypatch.setattr("app.subtitles.youtube_api.urlopen", fake_urlopen)
-    tracks = YouTubeCaptionsClient(timeout=9).list_tracks(
-        "abcdefghijk", "access-token"
-    )
+    tracks = YouTubeCaptionsClient(timeout=9).list_tracks("abcdefghijk", "access-token")
 
     assert tracks[0].id == "track-1"
     assert tracks[0].language == "en"
@@ -70,9 +68,7 @@ def test_download_returns_vtt_text_in_memory_and_can_request_somali(monkeypatch)
         return _response(b"\xef\xbb\xbfWEBVTT\n\n00:00.000 --> 00:01.000\nHello")
 
     monkeypatch.setattr("app.subtitles.youtube_api.urlopen", fake_urlopen)
-    text = YouTubeCaptionsClient().download_track(
-        "track-1", "token", language="so"
-    )
+    text = YouTubeCaptionsClient().download_track("track-1", "token", language="so")
 
     assert text.startswith("WEBVTT")
     assert "tlang=so" in captured["url"]
