@@ -91,7 +91,7 @@ class YouTubeCaptionsClient:
             decoded: Any = json.loads(payload)
             items = decoded.get("items", [])
             if not isinstance(items, list):
-                raise ValueError
+                raise TypeError("items must be a list")
             tracks: list[CaptionTrack] = []
             for item in items:
                 snippet = item.get("snippet", {})
