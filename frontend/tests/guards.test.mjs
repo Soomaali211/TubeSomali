@@ -41,12 +41,15 @@ const runBundle = (files) => {
 };
 const M = 'tubesomali:authorized:x';
 
-test('bundle guard passes on a correct synthetic build', () => {
-  assert.equal(runBundle({ 'mode-youtube-a.js': 'ok', 'mode-authorized-a.js': M, 'index-a.js': 'ok' }), 0);
+test('bundle guard passes on the single-flow YouTube build', () => {
+  assert.equal(runBundle({ 'mode-youtube-a.js': 'ok', 'index-a.js': 'ok' }), 0);
 });
-test('bundle guard fails when authorized ids leak into the YouTube chunk', () => {
-  assert.equal(runBundle({ 'mode-youtube-a.js': M, 'mode-authorized-a.js': M }), 1);
+test('bundle guard fails when legacy authorized ids appear in any chunk', () => {
+  assert.equal(runBundle({ 'mode-youtube-a.js': M, 'index-a.js': 'ok' }), 1);
 });
-test('bundle guard fails when a chunk is missing (no vacuous pass)', () => {
-  assert.equal(runBundle({ 'mode-authorized-a.js': M }), 1);
+test('bundle guard fails when a legacy authorized chunk is shipped', () => {
+  assert.equal(runBundle({ 'mode-youtube-a.js': 'ok', 'mode-authorized-a.js': 'legacy' }), 1);
+});
+test('bundle guard fails when the YouTube chunk is missing (no vacuous pass)', () => {
+  assert.equal(runBundle({ 'index-a.js': 'ok' }), 1);
 });
