@@ -35,7 +35,8 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 | SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
 | Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
 | YouTube URL input + official embedded player view | Implemented in code; CI passed (run 47231557955); real-device playback verification pending |
-| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT. The current YouTube embed does not expose playback time to the app, so imported SRT/VTT cannot yet be synchronized over it. |\n| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
+| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT. The current YouTube embed does not expose playback time to the app, so imported SRT/VTT cannot yet be synchronized over it. |
+| Somali translation | Not implemented; blocked by G24 owner approval and commercial model verification |
 | Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
 | Embedded subtitle tracks | Not implemented; supported formats need investigation |
 | Production signing / release | Not done |
