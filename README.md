@@ -35,11 +35,13 @@ The existing `frontend/` React shell and `backend/` FastAPI scaffold are retaine
 | SRT/VTT parsing and timed display | Implemented; JVM unit tests passed; device timing test pending |
 | Rights confirmation before local video import | Basic UI implemented; wording/legal review pending |
 | YouTube URL input + official embedded player view | Implemented in code; CI passed (run 47231557955); real-device playback verification pending |
-| Caption discovery from YouTube | Not implemented; depends on permitted caption access or user-provided SRT/VTT. The current YouTube embed does not expose caption text or playback time to the app. The official YouTube captions API requires authorized access and does not grant arbitrary public-video caption downloads to any app. |
+| YouTube player clock + timed overlay | Implemented in code using the official IFrame Player API clock polled from the local WebView page; real-device verification pending. Imported SRT/VTT can now be overlaid against the YouTube playback timeline. |
+| Caption discovery from arbitrary public YouTube videos | Not implemented. Public playback permission does not grant arbitrary caption-text access. Use permitted/authorized caption access where available, or import user-provided SRT/VTT. No unofficial scraping, audio extraction, or video downloading. |
 | Subtitle language routing | Kotlin route logic and JVM tests added: Somali pass-through, English -> Somali direct, other languages -> English -> Somali, uncertain detection -> ask user. A real language-ID model is not integrated yet. |
 | English -> Somali model | Selected: maanka2/opus-mt-en-so-finetuned (Apache-2.0, 60.6M parameters); Android runtime/model download/inference not integrated or tested yet. |
 | Other language -> English model | Not selected or integrated. MADLAD-400-3B-MT is a broad-language candidate (Apache-2.0, 3B parameters), but its size makes on-device Android feasibility a major concern. |
-| Somali TTS / independent audio volumes | Not implemented; blocked by G24 and voice licence/quality gates |
+| YouTube original-audio volume control | UI and IFrame API setVolume call implemented; real-device verification pending |
+| Somali translation / Somali TTS / independent dubbed-audio volume | Not implemented; requires translation/TTS engine integration and licence/quality gates |
 | Embedded subtitle tracks | Not implemented; supported formats need investigation |
 | Production signing / release | Not done |
 
@@ -54,3 +56,13 @@ Backend: `cd backend && pip install -r requirements-dev.txt && ruff check . && m
 Frontend: `cd frontend && npm install && npm run lint && npm run typecheck && npm test && npm run test:core && npm run build && npm run check:bundle`
 
 These checks validate the existing scaffold only; they do not build or test an Android APK.
+
+
+## Latest implementation update (2026-12-04)
+
+- YouTube embeds now use the official YouTube IFrame Player API rather than a plain iframe.
+- The app polls the player clock through `evaluateJavascript`; it does not expose an `addJavascriptInterface` bridge to the cross-origin iframe.
+- Imported SRT/VTT captions can be loaded while a YouTube video is selected and displayed according to the YouTube playback time.
+- A subtitle visibility toggle and original YouTube audio volume control are present.
+- These changes are code-level implementation only. They still require CI success and physical Android device testing.
+- Automatic captions for arbitrary public YouTube videos, translation inference, and Somali TTS are not yet implemented.
