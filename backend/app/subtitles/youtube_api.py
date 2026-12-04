@@ -129,7 +129,7 @@ class YouTubeCaptionsClient:
             params["tlang"] = language
         query = urlencode(params)
         payload = self._request(
-            f"{_API}/captions/{quote(track_id, safe="")}?{query}",
+            f"{_API}/captions/{quote(track_id, safe='')}?{query}",
             access_token,
             accept="text/vtt, application/octet-stream",
         )
