@@ -30,9 +30,7 @@ def test_get_source_segments_detects_language_and_parses_cues() -> None:
         [CaptionTrack("en-track", "en", "English", "ASR", False)],
         {None: "WEBVTT\n\n00:01.000 --> 00:02.000\nHello"},
     )
-    language, segments = get_source_segments(
-        client, "abcdefghijk", "en-track", "token"
-    )
+    language, segments = get_source_segments(client, "abcdefghijk", "en-track", "token")
     assert language == "en"
     assert segments[0].source_text == "Hello"
     assert segments[0].source_start == 1.0
@@ -44,9 +42,7 @@ def test_translation_attaches_somali_without_changing_timestamps() -> None:
         [],
         {"so": "WEBVTT\n\n00:01.000 --> 00:02.000\nSalaan"},
     )
-    result = translate_segments_to_somali(
-        client, "track", "token", source, source_language="en"
-    )
+    result = translate_segments_to_somali(client, "track", "token", source, source_language="en")
     assert result[0].source_text == "Hello"
     assert result[0].translated_text == "Salaan"
     assert (result[0].source_start, result[0].source_end) == (1.0, 2.0)
@@ -55,9 +51,7 @@ def test_translation_attaches_somali_without_changing_timestamps() -> None:
 def test_somali_source_does_not_call_translation_endpoint() -> None:
     source = [Segment("cue-1", 1.0, 2.0, "Salaan")]
     client = FakeClient([], {})
-    result = translate_segments_to_somali(
-        client, "track", "token", source, source_language="so"
-    )
+    result = translate_segments_to_somali(client, "track", "token", source, source_language="so")
     assert result[0].translated_text == "Salaan"
     assert client.calls == []
 
@@ -69,9 +63,7 @@ def test_translation_with_different_timing_is_rejected() -> None:
         {"so": "WEBVTT\n\n00:01.100 --> 00:02.000\nSalaan"},
     )
     with pytest.raises(CaptionApiError, match="TRANSLATION_ALIGNMENT_FAILED"):
-        translate_segments_to_somali(
-            client, "track", "token", source, source_language="en"
-        )
+        translate_segments_to_somali(client, "track", "token", source, source_language="en")
 
 
 def test_missing_and_draft_tracks_are_reported_distinctly() -> None:
