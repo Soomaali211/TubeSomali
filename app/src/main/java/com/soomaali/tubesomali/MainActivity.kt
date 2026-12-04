@@ -65,13 +65,18 @@ private fun TubeSomaliApp() {
     var youtubeUrl by remember { mutableStateOf("") }
     var youtubeId by remember { mutableStateOf<String?>(null) }
     var youtubeError by remember { mutableStateOf<String?>(null) }
+    var youtubeWebView by remember { mutableStateOf<WebView?>(null) }
+    var subtitlesVisible by remember { mutableStateOf(true) }
+    var originalVolume by remember { mutableStateOf(100f) }
 
-    val player = remember {
-        ExoPlayer.Builder(context).build()
-    }
+    val player = remember { ExoPlayer.Builder(context).build() }
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        onDispose {
+            player.release()
+            youtubeWebView?.stopLoading()
+            youtubeWebView?.destroy()
+        }
     }
 
     val videoPicker = rememberLauncherForActivityResult(
@@ -83,8 +88,8 @@ private fun TubeSomaliApp() {
                     uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
             }
-            // Switching back from YouTube must restore the local Media3 player.
             youtubeId = null
+            youtubeWebView = null
             videoUri = uri
             cues = emptyList()
             subtitleError = null
@@ -106,19 +111,41 @@ private fun TubeSomaliApp() {
             }.onSuccess { content ->
                 val parsed = SubtitleParser.parse(content)
                 cues = parsed
+                subtitlesVisible = true
                 subtitleError = if (parsed.isEmpty()) {
                     "SRT/VTT sax ah lagama helin faylka."
                 } else null
+                currentPosition = 0L
             }.onFailure {
                 subtitleError = it.message ?: "Faylka subtitles-ka lama akhrin karin."
             }
         }
     }
 
-    LaunchedEffect(player) {
-        while (true) {
+    // Local Media3 clock. Do not overwrite the YouTube clock while an embed is active.
+    LaunchedEffect(player, youtubeId) {
+        while (youtubeId == null) {
             currentPosition = player.currentPosition.coerceAtLeast(0L)
             delay(200)
+        }
+    }
+
+    // Read the official IFrame Player API clock from the trusted local embed page.
+    // No addJavascriptInterface bridge is exposed to the cross-origin YouTube iframe.
+    LaunchedEffect(youtubeId, youtubeWebView) {
+        val webView = youtubeWebView
+        if (youtubeId != null && webView != null) {
+            while (youtubeId != null) {
+                webView.evaluateJavascript(
+                    "window.tubeSomaliGetTime ? window.tubeSomaliGetTime() : -1"
+                ) { result ->
+                    val seconds = result?.trim()?.trim('"')?.toDoubleOrNull()
+                    if (seconds != null && seconds >= 0.0) {
+                        currentPosition = (seconds * 1000.0).toLong()
+                    }
+                }
+                delay(250)
+            }
         }
     }
 
@@ -154,6 +181,9 @@ private fun TubeSomaliApp() {
                         youtubeError = null
                         videoUri = null
                         cues = emptyList()
+                        subtitleError = null
+                        currentPosition = 0L
+                        youtubeWebView = null
                         player.pause()
                     }
                 }, enabled = youtubeUrl.isNotBlank()) { Text("Fur YouTube") }
@@ -171,17 +201,32 @@ private fun TubeSomaliApp() {
                                 WebView(viewContext).apply {
                                     settings.javaScriptEnabled = true
                                     settings.domStorageEnabled = true
+                                    settings.mediaPlaybackRequiresUserGesture = true
                                     webViewClient = WebViewClient()
                                     val html = YouTubeEmbed.html(youtubeId!!)
                                     tag = html
-                                    loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
+                                    loadDataWithBaseURL(
+                                        "https://www.youtube-nocookie.com",
+                                        html,
+                                        "text/html",
+                                        "UTF-8",
+                                        null
+                                    )
+                                    youtubeWebView = this
                                 }
                             },
                             update = { view ->
+                                youtubeWebView = view
                                 val html = YouTubeEmbed.html(youtubeId!!)
                                 if (view.tag != html) {
                                     view.tag = html
-                                    view.loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
+                                    view.loadDataWithBaseURL(
+                                        "https://www.youtube-nocookie.com",
+                                        html,
+                                        "text/html",
+                                        "UTF-8",
+                                        null
+                                    )
                                 }
                             }
                         )
@@ -197,7 +242,7 @@ private fun TubeSomaliApp() {
                             update = { it.player = player }
                         )
                     }
-                    if (youtubeId == null && activeCue != null) {
+                    if (subtitlesVisible && activeCue != null) {
                         Text(
                             text = activeCue.text,
                             color = Color.White,
@@ -211,9 +256,11 @@ private fun TubeSomaliApp() {
                 }
 
                 Text(
-                    videoUri?.lastPathSegment ?: "Weli fiidyow lama dooran.",
+                    if (youtubeId != null) "YouTube video: $youtubeId"
+                    else videoUri?.lastPathSegment ?: "Weli fiidyow lama dooran.",
                     style = MaterialTheme.typography.bodySmall
                 )
+
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         if (rightsConfirmed) {
@@ -221,25 +268,49 @@ private fun TubeSomaliApp() {
                         } else showRights = true
                     }) { Text("Dooro fiidyow") }
                     OutlinedButton(
-                        enabled = videoUri != null,
+                        enabled = youtubeId != null || videoUri != null,
                         onClick = { subtitlePicker.launch(arrayOf("text/*", "application/*")) }
                     ) { Text("Ku dar SRT/VTT") }
                 }
 
                 if (cues.isNotEmpty()) {
-                    Text("Subtitles: ${cues.size} sadar")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Captions: ${cues.size} sadar")
+                        TextButton(onClick = { subtitlesVisible = !subtitlesVisible }) {
+                            Text(if (subtitlesVisible) "Qari subtitles" else "Muuji subtitles")
+                        }
+                    }
                 }
                 subtitleError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
 
+                if (youtubeId != null) {
+                    Text("Codka asalka ah: ${originalVolume.toInt()}%")
+                    Slider(
+                        value = originalVolume,
+                        onValueChange = { value ->
+                            originalVolume = value
+                            youtubeWebView?.evaluateJavascript(
+                                "window.tubeSomaliSetVolume(${value.toInt()})",
+                                null
+                            )
+                        },
+                        valueRange = 0f..100f
+                    )
+                }
+
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Nooca hadda: player maxalli ah + subtitles. Turjumaadda Soomaaliga iyo codku weli ma shaqeeyaan.",
+                    "Hadda: YouTube player + saacadda muuqaalka + SRT/VTT subtitles la waafajiyey.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "YouTube waxaa lagu furaa player-ka rasmiga ah. Soo-helidda captions-ka, turjumaadda iyo codka Soomaaliga weli lama hirgelin.",
+                    "Captions-ka YouTube si toos ah looma soo saaro. Turjumaadda Soomaaliga iyo Somali TTS weli lama darin.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
