@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -60,7 +60,7 @@ class YouTubeCaptionsClient:
         request = Request(url, headers=headers, method="GET")
         try:
             with urlopen(request, timeout=self.timeout) as response:
-                return response.read()
+                return cast(bytes, response.read())
         except HTTPError as exc:
             if exc.code == 403:
                 raise CaptionApiError("CAPTIONS_PERMISSION_DENIED") from None
