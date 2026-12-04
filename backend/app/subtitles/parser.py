@@ -10,10 +10,10 @@ import re
 from app.contracts import Segment
 
 _TIMESTAMP = re.compile(
-    r"(?P<hours>\\d{2,}):(?P<minutes>[0-5]\\d):(?P<seconds>[0-5]\\d)[,.](?P<millis>\\d{1,3})"
-    r"|(?P<short_minutes>[0-5]?\\d):(?P<short_seconds>[0-5]\\d)[,.](?P<short_millis>\\d{1,3})"
+    r"(?P<hours>\d{2,}):(?P<minutes>[0-5]\d):(?P<seconds>[0-5]\d)[,.](?P<millis>\d{1,3})"
+    r"|(?P<short_minutes>[0-5]?\d):(?P<short_seconds>[0-5]\d)[,.](?P<short_millis>\d{1,3})"
 )
-_CUE_TIME = re.compile(r"^\\s*(.*?)\\s+-->\\s+(\\S+)")
+_CUE_TIME = re.compile(r"^\s*(.*?)\s+-->\s+(\S+)")
 _IGNORED_BLOCKS = ("NOTE", "STYLE", "REGION")
 
 
@@ -23,15 +23,15 @@ def _milliseconds(value: str) -> int:
         raise ValueError("Invalid subtitle timestamp")
 
     if match.group("hours") is not None:
-        hours = int(match.group("hours"))
-        minutes = int(match.group("minutes"))
-        seconds = int(match.group("seconds"))
-        millis = int(match.group("millis").ljust(3, "0"))
+        hours = int(match.group("hours") or "0")
+        minutes = int(match.group("minutes") or "0")
+        seconds = int(match.group("seconds") or "0")
+        millis = int((match.group("millis") or "0").ljust(3, "0"))
     else:
         hours = 0
-        minutes = int(match.group("short_minutes"))
-        seconds = int(match.group("short_seconds"))
-        millis = int(match.group("short_millis").ljust(3, "0"))
+        minutes = int(match.group("short_minutes") or "0")
+        seconds = int(match.group("short_seconds") or "0")
+        millis = int((match.group("short_millis") or "0").ljust(3, "0"))
 
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + millis
 
@@ -41,12 +41,12 @@ def parse_subtitle_text(content: str) -> list[Segment]:
     if not isinstance(content, str) or not content.strip():
         raise ValueError("Subtitle text is empty")
 
-    normalized = content.lstrip("\\ufeff").replace("\\r\\n", "\\n").replace("\\r", "\\n")
-    blocks = re.split(r"\\n\\s*\\n", normalized.strip())
+    normalized = content.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    blocks = re.split(r"\n\s*\n", normalized.strip())
     segments: list[Segment] = []
 
     for block in blocks:
-        lines = [line.strip() for line in block.split("\\n") if line.strip()]
+        lines = [line.strip() for line in block.split("\n") if line.strip()]
         if not lines:
             continue
         if lines[0].startswith("WEBVTT") or lines[0].startswith(_IGNORED_BLOCKS):
@@ -74,7 +74,7 @@ def parse_subtitle_text(content: str) -> list[Segment]:
                 id=f"cue-{len(segments) + 1}",
                 source_start=start_ms / 1000,
                 source_end=end_ms / 1000,
-                source_text="\\n".join(text_lines),
+                source_text="\n".join(text_lines),
             )
         )
 
