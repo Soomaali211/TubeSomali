@@ -1,9 +1,9 @@
 name: ci
 on:
   push:
-    branches: [phase1-scaffold]
+    branches: [phase1-scaffold, android-native]
   pull_request:
-    branches: [phase1-scaffold]
+    branches: [phase1-scaffold, android-native]
   workflow_dispatch:
 permissions:
   contents: read
