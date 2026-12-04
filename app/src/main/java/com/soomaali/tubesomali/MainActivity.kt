@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
@@ -45,21 +44,20 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TubeSomaliApp() {
-    val context = LocalContext.current
     var youtubeUrl by remember { mutableStateOf("") }
     var youtubeId by remember { mutableStateOf<String?>(null) }
     var youtubeError by remember { mutableStateOf<String?>(null) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var currentTimeMs by remember { mutableStateOf(0L) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(webView) {
         onDispose {
             webView?.stopLoading()
             webView?.destroy()
         }
     }
 
-    // This clock is the synchronization reference for the future Somali TTS track.
+    // This YouTube player clock will synchronize translated captions and Somali TTS.
     LaunchedEffect(youtubeId, webView) {
         val playerView = webView
         if (youtubeId != null && playerView != null) {
@@ -179,7 +177,7 @@ private fun TubeSomaliApp() {
                 Text(
                     when {
                         youtubeId == null -> "Sug YouTube link."
-                        else -> "Video-ga waa la furay. Nidaamka captions-ka, turjumaadda iyo Somali TTS weli lama xirin."
+                        else -> "Video-ga waa la furay. Backend-ka captions, turjumaadda iyo Somali TTS weli lama xirin."
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
