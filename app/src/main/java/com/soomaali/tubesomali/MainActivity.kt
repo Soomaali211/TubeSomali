@@ -83,7 +83,12 @@ private fun TubeSomaliApp() {
                     uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
             }
+            // Switching back from YouTube must restore the local Media3 player.
+            youtubeId = null
             videoUri = uri
+            cues = emptyList()
+            subtitleError = null
+            currentPosition = 0L
             player.setMediaItem(MediaItem.fromUri(uri))
             player.prepare()
             player.playWhenReady = false
